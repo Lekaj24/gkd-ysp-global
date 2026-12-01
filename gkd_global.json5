@@ -1,48 +1,727 @@
 {
   id: 20261202,
-  name: '运动世界校园·去广告(纯全局版)',
-  version: 5,
+  name: '运动世界校园·去广告(通用强力全局版)',
+  version: 6,
   author: '本地规则',
   supportUri: '',
   globalGroups: [
-  {
-    key: 1,
-    name: '运动世界·全局去广告(仅自家SDK前缀)',
-    desc: '纯全局版：只用运动世界自家聚合广告层最特有前缀 adgain_* 与 splash_skip_area，覆盖原版、所有改包分身、分身大师分身等任意包名。去掉 hiad_/ksad_/tt_/jad_ 等大量 App 共用的 SDK 前缀，文案规则一律限定在 adgain 容器内，避免误伤其它 App。不含 ad_close/close_btn 这类通用 id。',
-    matchTime: 15000,
-    actionMaximum: 1,
-    resetMatch: 'activity',
-    quickFind: true,
-    rules: [
-      { key: 0, name: '自家开屏跳过区', matches: '[vid="adgain_splash_skip_ll"]' },
-      { key: 1, name: '自家开屏跳过文字', matches: '[vid="adgain_splash_skip_text"]' },
-      { key: 2, name: '自家开屏跳过新视图', matches: '[vid="adgain_splash_skip_new_view"]' },
-      { key: 3, name: '自家倒计时按钮', matches: '[vid="adgain_ssb_text"]' },
-      { key: 4, name: '自家开屏根节点', matches: '[vid="adgain_splash_root"]' },
-      { key: 5, name: '运动世界跳过区', matches: '[vid="splash_skip_area"]' },
-      { key: 6, name: '自家插屏关闭区', matches: '[vid="adgain_interstitial_close_ll"]' },
-      { key: 7, name: '自家插屏关闭文字', matches: '[vid="adgain_interstitial_close_text"]' },
-      { key: 8, name: '自家插屏跳过区', matches: '[vid="adgain_interstitial_skip_ll"]' },
-      { key: 9, name: '自家插屏跳过文字', matches: '[vid="adgain_interstitial_skip_text"]' },
-      { key: 10, name: '自家图片广告关闭', matches: '[vid="adgain_image_ad_close"]' },
-      { key: 11, name: '自家通用关闭', matches: '[vid="adgain_close"][clickable=true]' },
-      { key: 12, name: '自家关闭确认·确定', matches: '[vid="adgain_close_ad_ok"]' },
-      { key: 13, name: '自家关闭确认·取消', matches: '[vid="adgain_close_ad_cancel"]' },
-      { key: 14, name: '自家广告容器', matches: '[vid="adgain_ad"]' },
-      { key: 15, name: '自家插屏容器', matches: '[vid="adgain_layout_interstitial_container"]' },
-      { key: 16, name: '自家激励关闭图', matches: '[vid="adgain_reward_close_image"]' },
-      { key: 17, name: '自家激励跳过按钮', matches: '[vid="adgain_reward_skip_button"]' },
-      { key: 18, name: '自家多激励关闭图', matches: '[vid="adgain_multi_reward_close_iv"]' },
-      { key: 19, name: '自家多激励跳过按钮', matches: '[vid="adgain_multi_reward_skip_button"]' },
-      { key: 20, name: '自家激励容器', matches: '[vid="adgain_layout_reward"]' },
-      { key: 21, name: '自家多激励容器', matches: '[vid="adgain_layout_multi_reward"]' },
-      { key: 22, name: '开屏容器内「跳过」', matches: '[vid="adgain_splash_root"] >n [text="跳过"]' },
-      { key: 23, name: '广告容器内「关闭」', matches: '[vid="adgain_ad"] >n [text="关闭"]' },
-      { key: 24, name: '激励页内「以后再说」', matches: '[vid="adgain_layout_reward"] >n [text="以后再说"]' },
-      { key: 25, name: '激励页内「我知道了」', matches: '[vid="adgain_layout_reward"] >n [text="我知道了"]' },
-      { key: 26, name: '激励页内「放弃」', matches: '[vid="adgain_layout_reward"] >n [text="放弃"]' },
-    ],
-    enable: true,
-  },
-  ],
+    {
+      key: 1,
+      name: 'A·开屏跳过(强力·纯文案优先)',
+      desc: '李跳跳式：以纯文案模糊匹配为核心([text*=\'跳过\']等)，广告在WebView/Flutter里渲染拿不到vid也能命中。再叠加常见splash/skip vid。用户自有设备按需开启，接受可能的误触。',
+      matchTime: 30000,
+      actionMaximum: 10,
+      resetMatch: 'app',
+      quickFind: true,
+      rules: [
+        {
+          key: 0,
+          name: '跳过·包含(可点)',
+          matches: '[text*="跳过"][clickable=true]'
+        },
+        {
+          key: 1,
+          name: '跳过·包含(任意)',
+          matches: '[text*="跳过"]'
+        },
+        {
+          key: 2,
+          name: '跳过·前缀',
+          matches: '[text^="跳过"][clickable=true]'
+        },
+        {
+          key: 3,
+          name: '跳过·精确',
+          matches: '[text="跳过"]'
+        },
+        {
+          key: 4,
+          name: '跳过·短文本点父级',
+          matches: '[text*="跳过"][text.length<=6] < [clickable=true]'
+        },
+        {
+          key: 5,
+          name: '跳过·倒计时%',
+          matches: '[text*="跳过"][text*="%"]'
+        },
+        {
+          key: 6,
+          name: '跳过·N秒',
+          matches: '[text^="跳过"][text$="秒"]'
+        },
+        {
+          key: 7,
+          name: '秒·倒计时可点',
+          matches: '[text*="秒"][clickable=true][text.length<=8]'
+        },
+        {
+          key: 8,
+          name: '跳过·父级可点2层',
+          matches: '[text*="跳过"][text.length<=8] <2 [clickable=true]'
+        },
+        {
+          key: 9,
+          name: '运动世界跳过区',
+          matches: '[vid="splash_skip_area"]'
+        },
+        {
+          key: 10,
+          name: 'adgain开屏跳过区',
+          matches: '[vid="adgain_splash_skip_ll"]'
+        },
+        {
+          key: 11,
+          name: 'adgain开屏跳过文字',
+          matches: '[vid="adgain_splash_skip_text"]'
+        },
+        {
+          key: 12,
+          name: 'adgain开屏跳过新视图',
+          matches: '[vid="adgain_splash_skip_new_view"]'
+        },
+        {
+          key: 13,
+          name: 'adgain倒计时',
+          matches: '[vid="adgain_ssb_text"]'
+        },
+        {
+          key: 14,
+          name: 'adgain开屏根',
+          matches: '[vid="adgain_splash_root"]'
+        },
+        {
+          key: 15,
+          name: '优量汇开屏跳过',
+          matches: '[vid="jad_splash_skip_btn"]'
+        },
+        {
+          key: 16,
+          name: '快手开屏跳过左',
+          matches: '[vid="ksad_splash_skip_left_view"]'
+        },
+        {
+          key: 17,
+          name: '快手开屏跳过右',
+          matches: '[vid="ksad_splash_skip_right_view"]'
+        },
+        {
+          key: 18,
+          name: '快手开屏关闭',
+          matches: '[vid="ksad_splash_vplus_close"]'
+        },
+        {
+          key: 19,
+          name: '快手底卡关闭',
+          matches: '[vid="ksad_splash_endcard_close"]'
+        },
+        {
+          key: 20,
+          name: '穿山甲卡片关闭',
+          matches: '[vid="tt_splash_card_close"]'
+        },
+        {
+          key: 21,
+          name: '华为开屏跳过',
+          matches: '[vid="hiad_btn_skip"]'
+        },
+        {
+          key: 22,
+          name: '华为跳过按钮',
+          matches: '[vid="hiad_view_skip_button"]'
+        },
+        {
+          key: 23,
+          name: '华为跳过文字',
+          matches: '[vid="hiad_skip_text"][clickable=true]'
+        },
+        {
+          key: 24,
+          name: '通用skip',
+          matches: '[vid="skip"][clickable=true]'
+        },
+        {
+          key: 25,
+          name: '通用btn_skip',
+          matches: '[vid="btn_skip"][clickable=true]'
+        },
+        {
+          key: 26,
+          name: '通用tv_skip',
+          matches: '[vid="tv_skip"][clickable=true]'
+        },
+        {
+          key: 27,
+          name: '通用tv_skip_btn',
+          matches: '[vid="tv_skip_btn"][clickable=true]'
+        },
+        {
+          key: 28,
+          name: '通用splash_skip',
+          matches: '[vid="splash_skip"][clickable=true]'
+        },
+        {
+          key: 29,
+          name: '通用splash_skip_btn',
+          matches: '[vid="splash_skip_btn"][clickable=true]'
+        },
+        {
+          key: 30,
+          name: '通用skip_view',
+          matches: '[vid="skip_view"][clickable=true]'
+        },
+        {
+          key: 31,
+          name: '通用skip_button',
+          matches: '[vid="skip_button"][clickable=true]'
+        },
+        {
+          key: 32,
+          name: '通用skip_tv',
+          matches: '[vid="skip_tv"][clickable=true]'
+        },
+        {
+          key: 33,
+          name: '通用iv_skip',
+          matches: '[vid="iv_skip"][clickable=true]'
+        },
+        {
+          key: 34,
+          name: '通用img_skip',
+          matches: '[vid="img_skip"][clickable=true]'
+        }
+      ],
+      enable: true
+    },
+    {
+      key: 2,
+      name: 'B·通用关闭按钮(强力)',
+      desc: '所有关闭类vid + 关闭文案模糊匹配。含adgain_/ksad_/hiad_/tt_等各SDK关闭控件，以及close_btn/btn_close/iv_close等通用id。',
+      matchTime: 30000,
+      actionMaximum: 10,
+      resetMatch: 'app',
+      quickFind: true,
+      rules: [
+        {
+          key: 0,
+          name: '关闭·包含(可点)',
+          matches: '[text*="关闭"][clickable=true]'
+        },
+        {
+          key: 1,
+          name: '关闭·包含(任意)',
+          matches: '[text*="关闭"]'
+        },
+        {
+          key: 2,
+          name: '关闭·精确',
+          matches: '[text="关闭"]'
+        },
+        {
+          key: 3,
+          name: '关闭广告',
+          matches: '[text*="关闭广告"][clickable=true]'
+        },
+        {
+          key: 4,
+          name: '关闭·短文本点父级',
+          matches: '[text*="关闭"][text.length<=6] < [clickable=true]'
+        },
+        {
+          key: 5,
+          name: '关闭·前缀',
+          matches: '[text^="关闭"][clickable=true]'
+        },
+        {
+          key: 6,
+          name: 'close_btn',
+          matches: '[vid="close_btn"][clickable=true]'
+        },
+        {
+          key: 7,
+          name: 'btn_close',
+          matches: '[vid="btn_close"][clickable=true]'
+        },
+        {
+          key: 8,
+          name: 'iv_close',
+          matches: '[vid="iv_close"][clickable=true]'
+        },
+        {
+          key: 9,
+          name: 'img_close',
+          matches: '[vid="img_close"][clickable=true]'
+        },
+        {
+          key: 10,
+          name: 'image_close',
+          matches: '[vid="image_close"][clickable=true]'
+        },
+        {
+          key: 11,
+          name: 'iv_dismiss',
+          matches: '[vid="iv_dismiss"][clickable=true]'
+        },
+        {
+          key: 12,
+          name: 'ad_close',
+          matches: '[vid="ad_close"][clickable=true]'
+        },
+        {
+          key: 13,
+          name: 'close',
+          matches: '[vid="close"][clickable=true]'
+        },
+        {
+          key: 14,
+          name: 'close_iv',
+          matches: '[vid="close_iv"][clickable=true]'
+        },
+        {
+          key: 15,
+          name: 'close_image',
+          matches: '[vid="close_image"][clickable=true]'
+        },
+        {
+          key: 16,
+          name: 'tv_close',
+          matches: '[vid="tv_close"][clickable=true]'
+        },
+        {
+          key: 17,
+          name: 'dialog_close',
+          matches: '[vid="dialog_close"][clickable=true]'
+        },
+        {
+          key: 18,
+          name: 'close_ad',
+          matches: '[vid="close_ad"][clickable=true]'
+        },
+        {
+          key: 19,
+          name: 'btn_close_iv',
+          matches: '[vid="btn_close_iv"][clickable=true]'
+        },
+        {
+          key: 20,
+          name: 'close_icon',
+          matches: '[vid="close_icon"][clickable=true]'
+        },
+        {
+          key: 21,
+          name: 'ib_close',
+          matches: '[vid="ib_close"][clickable=true]'
+        },
+        {
+          key: 22,
+          name: 'adgain_close',
+          matches: '[vid="adgain_close"][clickable=true]'
+        },
+        {
+          key: 23,
+          name: 'adgain_close_ad_ok',
+          matches: '[vid="adgain_close_ad_ok"]'
+        },
+        {
+          key: 24,
+          name: 'adgain_close_ad_cancel',
+          matches: '[vid="adgain_close_ad_cancel"]'
+        },
+        {
+          key: 25,
+          name: 'adgain插屏关闭区',
+          matches: '[vid="adgain_interstitial_close_ll"]'
+        },
+        {
+          key: 26,
+          name: 'adgain插屏关闭文字',
+          matches: '[vid="adgain_interstitial_close_text"]'
+        },
+        {
+          key: 27,
+          name: 'adgain图片广告关闭',
+          matches: '[vid="adgain_image_ad_close"]'
+        },
+        {
+          key: 28,
+          name: 'adgain广告容器内关闭',
+          matches: '[vid="adgain_ad"] >n [vid="adgain_close"][clickable=true]'
+        },
+        {
+          key: 29,
+          name: '快手激励关闭',
+          matches: '[vid="ksad_reward_jinniu_dialog_btn_close"]'
+        },
+        {
+          key: 30,
+          name: '快手关闭通用',
+          matches: '[vid="ksad_close"][clickable=true]'
+        },
+        {
+          key: 31,
+          name: '快手dialog关闭',
+          matches: '[vid="ksad_dialog_close"][clickable=true]'
+        },
+        {
+          key: 32,
+          name: '华为关闭',
+          matches: '[vid="hiad_close"][clickable=true]'
+        },
+        {
+          key: 33,
+          name: '华为弹窗关闭',
+          matches: '[vid="hiad_dialog_close"]'
+        },
+        {
+          key: 34,
+          name: '华为banner关闭',
+          matches: '[vid="hiad_banner_close_btn"]'
+        },
+        {
+          key: 35,
+          name: '华为banner关闭2',
+          matches: '[vid="hiad_banner_close_button"]'
+        },
+        {
+          key: 36,
+          name: '穿山甲关闭',
+          matches: '[vid="tt_close_btn"]'
+        },
+        {
+          key: 37,
+          name: '穿山甲不喜欢',
+          matches: '[vid="tt_dislike_icon"]'
+        },
+        {
+          key: 38,
+          name: '穿山甲关闭2',
+          matches: '[vid="tt_close"][clickable=true]'
+        }
+      ],
+      enable: true
+    },
+    {
+      key: 3,
+      name: 'C·弹窗文案点击(强力)',
+      desc: '跳过/关闭/知道了/我知道了/确定/取消/放弃/残忍离开/以后再说/下次再说/不予奖励等文案，精确+包含(限长)+点父级三种方式，确保点得到。',
+      matchTime: 30000,
+      actionMaximum: 10,
+      resetMatch: 'app',
+      quickFind: true,
+      rules: [
+        {
+          key: 0,
+          name: '跳过·精确可点',
+          matches: '[text="跳过"][clickable=true]'
+        },
+        {
+          key: 1,
+          name: '跳过·包含可点',
+          matches: '[text*="跳过"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 2,
+          name: '关闭·精确可点',
+          matches: '[text="关闭"][clickable=true]'
+        },
+        {
+          key: 3,
+          name: '关闭·包含可点',
+          matches: '[text*="关闭"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 4,
+          name: '知道了·精确可点',
+          matches: '[text="知道了"][clickable=true]'
+        },
+        {
+          key: 5,
+          name: '知道了·包含可点',
+          matches: '[text*="知道了"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 6,
+          name: '我知道了·精确可点',
+          matches: '[text="我知道了"][clickable=true]'
+        },
+        {
+          key: 7,
+          name: '我知道了·包含可点',
+          matches: '[text*="我知道了"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 8,
+          name: '确定·精确可点',
+          matches: '[text="确定"][clickable=true]'
+        },
+        {
+          key: 9,
+          name: '确定·包含可点',
+          matches: '[text*="确定"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 10,
+          name: '取消·精确可点',
+          matches: '[text="取消"][clickable=true]'
+        },
+        {
+          key: 11,
+          name: '取消·包含可点',
+          matches: '[text*="取消"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 12,
+          name: '放弃·精确可点',
+          matches: '[text="放弃"][clickable=true]'
+        },
+        {
+          key: 13,
+          name: '放弃·包含可点',
+          matches: '[text*="放弃"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 14,
+          name: '残忍离开·精确可点',
+          matches: '[text="残忍离开"][clickable=true]'
+        },
+        {
+          key: 15,
+          name: '残忍离开·包含可点',
+          matches: '[text*="残忍离开"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 16,
+          name: '以后再说·精确可点',
+          matches: '[text="以后再说"][clickable=true]'
+        },
+        {
+          key: 17,
+          name: '以后再说·包含可点',
+          matches: '[text*="以后再说"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 18,
+          name: '下次再说·精确可点',
+          matches: '[text="下次再说"][clickable=true]'
+        },
+        {
+          key: 19,
+          name: '下次再说·包含可点',
+          matches: '[text*="下次再说"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 20,
+          name: '不予奖励·精确可点',
+          matches: '[text="不予奖励"][clickable=true]'
+        },
+        {
+          key: 21,
+          name: '不予奖励·包含可点',
+          matches: '[text*="不予奖励"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 22,
+          name: '我知道了2·精确可点',
+          matches: '[text="我知道了"][clickable=true]'
+        },
+        {
+          key: 23,
+          name: '我知道了2·包含可点',
+          matches: '[text*="我知道了"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 24,
+          name: '跳过广告·精确可点',
+          matches: '[text="跳过广告"][clickable=true]'
+        },
+        {
+          key: 25,
+          name: '跳过广告·包含可点',
+          matches: '[text*="跳过广告"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 26,
+          name: '关闭广告2·精确可点',
+          matches: '[text="关闭广告"][clickable=true]'
+        },
+        {
+          key: 27,
+          name: '关闭广告2·包含可点',
+          matches: '[text*="关闭广告"][clickable=true][text.length<=10]'
+        },
+        {
+          key: 28,
+          name: '跳过·点父级',
+          matches: '[text="跳过"] < [clickable=true]'
+        },
+        {
+          key: 29,
+          name: '关闭·点父级',
+          matches: '[text="关闭"] < [clickable=true]'
+        },
+        {
+          key: 30,
+          name: '放弃·点父级',
+          matches: '[text="放弃"] < [clickable=true]'
+        },
+        {
+          key: 31,
+          name: '残忍离开·点父级',
+          matches: '[text="残忍离开"] < [clickable=true]'
+        },
+        {
+          key: 32,
+          name: '以后再说·点父级',
+          matches: '[text="以后再说"] < [clickable=true]'
+        }
+      ],
+      enable: true
+    },
+    {
+      key: 4,
+      name: 'D·adgain自家前缀(保留原27条)',
+      desc: '保留原纯全局版的adgain_自家前缀27条规则，作为精准命中层，覆盖开屏/插屏/激励/图片广告。',
+      matchTime: 30000,
+      actionMaximum: 10,
+      resetMatch: 'app',
+      quickFind: true,
+      rules: [
+        {
+          key: 0,
+          name: '自家开屏跳过区',
+          matches: '[vid="adgain_splash_skip_ll"]'
+        },
+        {
+          key: 1,
+          name: '自家开屏跳过文字',
+          matches: '[vid="adgain_splash_skip_text"]'
+        },
+        {
+          key: 2,
+          name: '自家开屏跳过新视图',
+          matches: '[vid="adgain_splash_skip_new_view"]'
+        },
+        {
+          key: 3,
+          name: '自家倒计时按钮',
+          matches: '[vid="adgain_ssb_text"]'
+        },
+        {
+          key: 4,
+          name: '自家开屏根节点',
+          matches: '[vid="adgain_splash_root"]'
+        },
+        {
+          key: 5,
+          name: '运动世界跳过区',
+          matches: '[vid="splash_skip_area"]'
+        },
+        {
+          key: 6,
+          name: '自家插屏关闭区',
+          matches: '[vid="adgain_interstitial_close_ll"]'
+        },
+        {
+          key: 7,
+          name: '自家插屏关闭文字',
+          matches: '[vid="adgain_interstitial_close_text"]'
+        },
+        {
+          key: 8,
+          name: '自家插屏跳过区',
+          matches: '[vid="adgain_interstitial_skip_ll"]'
+        },
+        {
+          key: 9,
+          name: '自家插屏跳过文字',
+          matches: '[vid="adgain_interstitial_skip_text"]'
+        },
+        {
+          key: 10,
+          name: '自家图片广告关闭',
+          matches: '[vid="adgain_image_ad_close"]'
+        },
+        {
+          key: 11,
+          name: '自家通用关闭',
+          matches: '[vid="adgain_close"][clickable=true]'
+        },
+        {
+          key: 12,
+          name: '自家关闭确认·确定',
+          matches: '[vid="adgain_close_ad_ok"]'
+        },
+        {
+          key: 13,
+          name: '自家关闭确认·取消',
+          matches: '[vid="adgain_close_ad_cancel"]'
+        },
+        {
+          key: 14,
+          name: '自家广告容器',
+          matches: '[vid="adgain_ad"]'
+        },
+        {
+          key: 15,
+          name: '自家插屏容器',
+          matches: '[vid="adgain_layout_interstitial_container"]'
+        },
+        {
+          key: 16,
+          name: '自家激励关闭图',
+          matches: '[vid="adgain_reward_close_image"]'
+        },
+        {
+          key: 17,
+          name: '自家激励跳过按钮',
+          matches: '[vid="adgain_reward_skip_button"]'
+        },
+        {
+          key: 18,
+          name: '自家多激励关闭图',
+          matches: '[vid="adgain_multi_reward_close_iv"]'
+        },
+        {
+          key: 19,
+          name: '自家多激励跳过按钮',
+          matches: '[vid="adgain_multi_reward_skip_button"]'
+        },
+        {
+          key: 20,
+          name: '自家激励容器',
+          matches: '[vid="adgain_layout_reward"]'
+        },
+        {
+          key: 21,
+          name: '自家多激励容器',
+          matches: '[vid="adgain_layout_multi_reward"]'
+        },
+        {
+          key: 22,
+          name: '开屏容器内跳过',
+          matches: '[vid="adgain_splash_root"] >n [text="跳过"]'
+        },
+        {
+          key: 23,
+          name: '广告容器内关闭',
+          matches: '[vid="adgain_ad"] >n [text="关闭"]'
+        },
+        {
+          key: 24,
+          name: '激励页内以后再说',
+          matches: '[vid="adgain_layout_reward"] >n [text="以后再说"]'
+        },
+        {
+          key: 25,
+          name: '激励页内我知道了',
+          matches: '[vid="adgain_layout_reward"] >n [text="我知道了"]'
+        },
+        {
+          key: 26,
+          name: '激励页内放弃',
+          matches: '[vid="adgain_layout_reward"] >n [text="放弃"]'
+        }
+      ],
+      enable: true
+    }
+  ]
 }
