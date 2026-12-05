@@ -1,0 +1,82 @@
+{
+  id: 20261203,
+  name: '运动世界分身·快照精确去广告',
+  version: 7,
+  author: '本地规则',
+  supportUri: '',
+  // 依据 360 分身大师里运动世界 3.7.9.1004 的两张 GKD 快照制作。
+  // 关键：分身虽改了包名，广告控件的 id 仍是官方 com.zjwh.android_wh_physicalfitness:id/*
+  // 关闭按钮是 ad_close，属性是 desc="关闭"（不是 text="关闭"），clickable=true。
+  // 所以本版把 desc 匹配作为主力，弥补 v6 全局版只匹配 text 的漏洞。
+  apps: [
+    {
+      id: 'com.qihoo.magic.dM3cl5GdpZGbhNWazlHaw9Fa39FZp9mck5WYug2dqpnLt92Yk_101',
+      name: '运动世界分身(3.7.9)',
+      groups: [
+        {
+          key: 1,
+          name: 'A·广告关闭按钮(desc主力·快照实证)',
+          desc: '两张快照里所有可点的关闭按钮都是 ad_close，desc=关闭。desc 匹配是本版核心，v6 全局版缺这个。',
+          matchTime: 15000,
+          actionMaximum: 6,
+          resetMatch: 'activity',
+          quickFind: true,
+          rules: [
+            { key: 0, name: 'ad_close 关闭按钮', matches: '[vid="ad_close"][clickable=true]' },
+            { key: 1, name: 'desc=关闭 可点', matches: '[desc="关闭"][clickable=true]' },
+            { key: 2, name: 'desc包含关闭 可点', matches: '[desc*="关闭"][clickable=true]' },
+            { key: 3, name: 'over_ad_close 备用关闭', matches: '[vid="over_ad_close"]' },
+            { key: 4, name: 'ad_close_area 容器内可点', matches: '[vid="ad_close_area"] >n [clickable=true]' },
+            { key: 5, name: 'ad_container 内关闭按钮', matches: '[vid="ad_container"] >n [vid="ad_close"]' }
+          ]
+        },
+        {
+          key: 2,
+          name: 'B·banner/底部广告关闭',
+          desc: '快照2 是顶部 banner(得物)，关闭同样是 ad_close/desc关闭；快照1 是插屏摇一摇，关闭在 ad_close_area。',
+          matchTime: 15000,
+          actionMaximum: 6,
+          resetMatch: 'activity',
+          rules: [
+            { key: 0, name: 'banner ad_close', matches: '[vid="ad_close"][clickable=true]' },
+            { key: 1, name: 'banner desc关闭', matches: '[desc="关闭"][clickable=true]' },
+            { key: 2, name: 'ad_close_over_area 内可点', matches: '[vid="ad_close_over_area"] >n [clickable=true]' },
+            { key: 3, name: '关闭·描述包含', matches: '[desc*="关闭"][clickable=true]' }
+          ]
+        },
+        {
+          key: 3,
+          name: 'C·开屏跳过(文案+通用vid)',
+          desc: '开屏广告用文字跳过，保留 v6 的纯文案与常见 skip vid，确保开屏照常能拦。',
+          matchTime: 20000,
+          actionMaximum: 6,
+          resetMatch: 'app',
+          rules: [
+            { key: 0, name: '跳过·可点', matches: '[text*="跳过"][clickable=true]' },
+            { key: 1, name: '跳过·描述可点', matches: '[desc*="跳过"][clickable=true]' },
+            { key: 2, name: 'splash_skip_area', matches: '[vid="splash_skip_area"]' },
+            { key: 3, name: 'adgain开屏跳过', matches: '[vid="adgain_splash_skip_ll"]' },
+            { key: 4, name: '通用skip', matches: '[vid="skip"][clickable=true]' },
+            { key: 5, name: '通用btn_skip', matches: '[vid="btn_skip"][clickable=true]' }
+          ]
+        }
+      ]
+    }
+  ],
+  globalGroups: [
+    {
+      key: 10,
+      name: 'G·全局兜底·desc关闭(适配其它分身)',
+      desc: '若用户还有别的 360 分身(包名不同)，应用级规则匹配不到，靠这条全局 desc 关闭兜底。建议在 GKD 里手动打开本组。',
+      matchTime: 15000,
+      actionMaximum: 6,
+      resetMatch: 'app',
+      rules: [
+        { key: 0, name: 'desc=关闭 可点', matches: '[desc="关闭"][clickable=true]' },
+        { key: 1, name: 'desc包含关闭 可点', matches: '[desc*="关闭"][clickable=true]' },
+        { key: 2, name: 'ad_close 可点', matches: '[vid="ad_close"][clickable=true]' }
+      ],
+      enable: true
+    }
+  ]
+}
