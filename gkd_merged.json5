@@ -1,0 +1,279 @@
+{
+  id: 20261204,
+  name: '运动世界·原版+分身 合并去广告',
+  version: 8,
+  author: '本地规则',
+  supportUri: '',
+  // ============================================================
+  // v8 合并版：一个订阅同时管原版和分身，不用再开两个订阅。
+  //
+  // 依据：
+  //  - 原版：com.zjwh.android_wh_physicalfitness（7.4.02 dex 实证 49 个控件 id）
+  //  - 分身：com.qihoo.magic.dM3cl5GdpZGbhNWazlHaw9Fa39FZp9mck5WYug2dqpnLt92Yk_101
+  //          （360 分身大师容器，里面跑运动世界 3.7.9.1004）
+  //  - 分身两张快照 1796726813935 / 1796726832648
+  //
+  // 分身广告有两类节点树里根本没有按钮，只能靠坐标点击：
+  //  ① 插屏/弹窗（"精彩推荐"+"反馈"卡片）
+  //     关闭 X 是纯 ImageView(896,695,974,773)，无 vid/text/desc
+  //     → 以 [text="精彩推荐"] 为锚点，点屏幕比例 (0.8657, 0.3074)
+  //  ② 开屏（"淘你喜欢"，Flutter/WebView 渲染）
+  //     整棵无障碍树只有 2 个节点（FrameLayout + LinearLayout），跳过按钮完全不可见
+  //     → 以全屏 LinearLayout 为锚点，点屏幕比例 (0.1222, 0.0578) 的「5S | 跳过」胶囊
+  //
+  // 两个要点（看 GKD 源码 RulePositionCompilation.kt / ActionPerformer.kt 确认）：
+  //  · position.x / position.y 是屏幕绝对坐标，直接写 screenWidth * 比例 即可，
+  //    不用减 bounds。left/right/top/bottom 才是相对节点边缘的偏移量。
+  //  · action 必须用 clickCenter。用 click 时若锚点节点自己 clickable，
+  //    GKD 会先点节点本身、点成功就不看 position 了，坐标会失效。
+  // ============================================================
+
+  apps: [
+    // ==================== 原版 ====================
+    {
+      id: 'com.zjwh.android_wh_physicalfitness',
+      name: '运动世界校园(原版)',
+      groups: [
+        {
+          key: 1,
+          name: '原版·开屏广告',
+          desc: '启屏 3~5 秒全屏广告。adgain_ 自家聚合 + 快手 ksad_splash_* + 穿山甲 tt_splash_card_close + 优量汇 jad_splash_skip_btn。不写 activityIds，跨版本可用。',
+          matchTime: 15000,
+          actionMaximum: 1,
+          resetMatch: 'app',
+          quickFind: true,
+          rules: [
+            { key: 0, name: '自家跳过区', matches: '[vid="adgain_splash_skip_ll"]' },
+            { key: 1, name: '自家跳过文字', matches: '[vid="adgain_splash_skip_text"]' },
+            { key: 2, name: '自家跳过新视图', matches: '[vid="adgain_splash_skip_new_view"]' },
+            { key: 3, name: '自家倒计时按钮', matches: '[vid="adgain_ssb_text"]' },
+            { key: 4, name: '自家开屏根节点', matches: '[vid="adgain_splash_root"]' },
+            { key: 5, name: '优量汇开屏跳过', matches: '[vid="jad_splash_skip_btn"]' },
+            { key: 6, name: '运动世界跳过区', matches: '[vid="splash_skip_area"]' },
+            { key: 7, name: '快手开屏跳过（左）', matches: '[vid="ksad_splash_skip_left_view"]' },
+            { key: 8, name: '快手开屏跳过（右）', matches: '[vid="ksad_splash_skip_right_view"]' },
+            { key: 9, name: '快手开屏关闭', matches: '[vid="ksad_splash_vplus_close"]' },
+            { key: 10, name: '快手开屏底卡关闭', matches: '[vid="ksad_splash_endcard_close"]' },
+            { key: 11, name: '穿山甲卡片关闭', matches: '[vid="tt_splash_card_close"]' },
+            { key: 12, name: '华为开屏跳过', matches: '[vid="hiad_btn_skip"]' },
+            { key: 13, name: '华为开屏跳过按钮', matches: '[vid="hiad_view_skip_button"]' },
+            { key: 14, name: '华为跳过文字', matches: '[vid="hiad_skip_text"][clickable=true]' },
+            { key: 15, name: '开屏容器内的「跳过」文字', matches: '[vid="adgain_splash_root"] >n [text*="跳过"]' },
+          ],
+          enable: true,
+        },
+        {
+          key: 2,
+          name: '原版·插屏/广告页关闭',
+          desc: '点进去的广告详情页、插屏弹窗。全是控件 id，没有文案匹配，不会碰到业务按钮。',
+          matchTime: 10000,
+          actionMaximum: 1,
+          resetMatch: 'activity',
+          quickFind: true,
+          rules: [
+            { key: 0, name: '自家插屏关闭区', matches: '[vid="adgain_interstitial_close_ll"]' },
+            { key: 1, name: '自家插屏关闭文字', matches: '[vid="adgain_interstitial_close_text"]' },
+            { key: 2, name: '自家插屏跳过区', matches: '[vid="adgain_interstitial_skip_ll"]' },
+            { key: 3, name: '自家插屏跳过文字', matches: '[vid="adgain_interstitial_skip_text"]' },
+            { key: 4, name: '自家图片广告关闭', matches: '[vid="adgain_image_ad_close"]' },
+            { key: 5, name: '自家通用关闭', matches: '[vid="adgain_close"][clickable=true]' },
+            { key: 6, name: '自家关闭确认·确定', matches: '[vid="adgain_close_ad_ok"]' },
+            { key: 7, name: '华为关闭', matches: '[vid="hiad_close"][clickable=true]' },
+            { key: 8, name: '华为弹窗关闭', matches: '[vid="hiad_dialog_close"]' },
+            { key: 9, name: '华为分享弹窗关闭', matches: '[vid="hiad_dialog_cancel"]' },
+            { key: 10, name: '华为 banner 关闭', matches: '[vid="hiad_banner_close_btn"]' },
+            { key: 11, name: '华为 banner 关闭按钮', matches: '[vid="hiad_banner_close_button"]' },
+            { key: 12, name: '快手激励弹窗关闭按钮', matches: '[vid="ksad_reward_jinniu_dialog_btn_close"]' },
+            { key: 13, name: '穿山甲关闭', matches: '[vid="tt_close_btn"]' },
+            { key: 14, name: '穿山甲不喜欢', matches: '[vid="tt_dislike_icon"]' },
+            { key: 15, name: '通用 ad_close', matches: '[vid="ad_close"][clickable=true]' },
+            { key: 16, name: '通用 close_btn', matches: '[vid="close_btn"][clickable=true]' },
+            { key: 17, name: '通用 btn_close', matches: '[vid="btn_close"][clickable=true]' },
+            { key: 18, name: '通用 iv_close', matches: '[vid="iv_close"][clickable=true]' },
+            { key: 19, name: '通用 img_close', matches: '[vid="img_close"][clickable=true]' },
+            { key: 20, name: '通用 image_close', matches: '[vid="image_close"][clickable=true]' },
+            { key: 21, name: '通用 iv_dismiss', matches: '[vid="iv_dismiss"][clickable=true]' },
+          ],
+          enable: true,
+        },
+        {
+          key: 3,
+          name: '原版·首页横幅/弹窗',
+          desc: '首页信息流 banner 和站内弹窗，用容器限定避免误伤业务按钮。',
+          matchTime: 12000,
+          actionMaximum: 1,
+          resetMatch: 'activity',
+          rules: [
+            { key: 0, name: '首页广告位关闭', matches: '[vid="adgain_ad"] >n [vid="adgain_close"]' },
+            { key: 1, name: '首页广告位关闭(可点)', matches: '[vid="adgain_ad"] >n [clickable=true][desc*="关闭"]' },
+            { key: 2, name: '广告容器内关闭', matches: '[vid="ad_container"] >n [vid="ad_close"]' },
+            { key: 3, name: 'banner 容器内关闭', matches: '[vid="ad_banner"] >n [clickable=true][desc*="关闭"]' },
+            { key: 4, name: '浮层关闭', matches: '[vid="adgain_float_close"]' },
+            { key: 5, name: '浮层关闭(可点)', matches: '[vid="adgain_float"] >n [clickable=true][desc*="关闭"]' },
+            { key: 6, name: '通用 desc 关闭(限广告容器)', matches: '[vid="adgain_ad"] >n [desc="关闭"][clickable=true]' },
+          ],
+          enable: true,
+        },
+        {
+          key: 4,
+          name: '原版·激励视频',
+          desc: '激励视频的关闭/放弃按钮，全部收在 adgain_layout_reward 容器内。',
+          matchTime: 12000,
+          actionMaximum: 2,
+          resetMatch: 'activity',
+          rules: [
+            { key: 0, name: '激励关闭图片', matches: '[vid="adgain_reward_close_image"]' },
+            { key: 1, name: '激励跳过按钮', matches: '[vid="adgain_reward_skip_button"]' },
+            { key: 2, name: '多激励关闭', matches: '[vid="adgain_multi_reward_close_iv"]' },
+            { key: 3, name: '多激励跳过', matches: '[vid="adgain_multi_reward_skip_button"]' },
+            { key: 4, name: '华为激励关闭', matches: '[vid="hiad_reward_close_dialog_close"]' },
+            { key: 5, name: '快手激励拒绝', matches: '[vid="ksad_reward_jinniu_dialog_btn_deny"]' },
+            { key: 6, name: '激励容器内关闭', matches: '[vid="adgain_layout_reward"] >n [desc*="关闭"]' },
+            { key: 7, name: '激励容器内放弃', matches: '[vid="adgain_layout_reward"] >n [text*="放弃"]' },
+            { key: 8, name: '多激励容器内关闭', matches: '[vid="adgain_layout_multi_reward"] >n [desc*="关闭"]' },
+            { key: 9, name: '多激励容器内放弃', matches: '[vid="adgain_layout_multi_reward"] >n [text*="放弃"]' },
+            { key: 10, name: '激励关闭(通用)', matches: '[vid="adgain_layout_reward"] >n [vid="ad_close"]' },
+            { key: 11, name: '激励关闭(通用2)', matches: '[vid="adgain_layout_reward"] >n [vid="close_btn"]' },
+            { key: 12, name: '多激励关闭(通用)', matches: '[vid="adgain_layout_multi_reward"] >n [vid="ad_close"]' },
+            { key: 13, name: '多激励关闭(通用2)', matches: '[vid="adgain_layout_multi_reward"] >n [vid="close_btn"]' },
+          ],
+          enable: true,
+        },
+      ],
+    },
+
+    // ==================== 分身 ====================
+    {
+      id: 'com.qihoo.magic.dM3cl5GdpZGbhNWazlHaw9Fa39FZp9mck5WYug2dqpnLt92Yk_101',
+      name: '运动世界1(360分身)',
+      groups: [
+        {
+          key: 11,
+          name: '分身·①插屏弹窗·坐标点击X',
+          desc: '快照1796726813935实证：插屏/弹窗广告（"精彩推荐"+"反馈"卡片）的关闭 X 是纯 ImageView(896,695,974,773)，无 vid/text/desc，任何选择器都匹配不到。这里用 [text="精彩推荐"] 当锚点（只有这类广告才有），点屏幕比例 (0.8657, 0.3074) 的 X 中心。',
+          matchTime: 15000,
+          actionMaximum: 3,
+          resetMatch: 'activity',
+          quickFind: true,
+          rules: [
+            {
+              key: 0,
+              name: '精彩推荐卡片·点X关闭',
+              matches: '[text="精彩推荐"]',
+              action: 'clickCenter',
+              position: {
+                x: 'screenWidth * 0.8657',
+                y: 'screenHeight * 0.3074',
+              },
+            },
+            {
+              key: 1,
+              name: '反馈角标卡片·点X关闭(备用)',
+              matches: '[text="反馈"][clickable=true]',
+              action: 'clickCenter',
+              position: {
+                x: 'screenWidth * 0.8657',
+                y: 'screenHeight * 0.3074',
+              },
+              enable: false,
+            },
+          ],
+          enable: true,
+        },
+        {
+          key: 12,
+          name: '分身·②开屏·坐标点击跳过',
+          desc: '快照1796726832648实证：开屏广告（"淘你喜欢"）是 Flutter/WebView 渲染，整棵无障碍树只有 FrameLayout + LinearLayout 两个节点，跳过按钮完全不在树里，文案匹配必然失效。这里以全屏 LinearLayout(childCount=1) 当锚点，点屏幕比例 (0.1222, 0.0578) 的「5S | 跳过」胶囊中心。matchTime 压到 10 秒、只点一次，避免启动后误触。',
+          matchTime: 10000,
+          actionMaximum: 1,
+          resetMatch: 'app',
+          rules: [
+            {
+              key: 0,
+              name: '开屏·点左上跳过胶囊',
+              // 两张快照的根节点结构不同，用它精确区分：
+              //   开屏 1796726832648：根 FrameLayout(childCount=1) > LinearLayout(cc=1)，整棵树只有 2 个节点
+              //   插屏 1796726813935：根 FrameLayout(childCount=2)，下面压着完整业务界面
+              // 所以 [depth=0][childCount=1] 只在"开屏空壳树"时命中。
+              matches: '[depth=0][childCount=1]',
+              action: 'clickCenter',
+              position: {
+                x: 'screenWidth * 0.1222',
+                y: 'screenHeight * 0.0578',
+              },
+            },
+            {
+              key: 1,
+              name: '开屏·点跳过(按根下第一层判断)',
+              matches: '[depth=1][name="android.widget.LinearLayout"][childCount=1]',
+              action: 'clickCenter',
+              position: {
+                x: 'screenWidth * 0.1222',
+                y: 'screenHeight * 0.0578',
+              },
+              enable: false,
+            },
+          ],
+          enable: true,
+        },
+        {
+          key: 13,
+          name: '分身·③广告关闭按钮(desc主力)',
+          desc: '快照实证：分身里广告控件的 id 前缀仍是官方 com.zjwh.android_wh_physicalfitness:id/*（虚拟容器只改外层包名，不改资源 id）。关闭按钮是 ad_close，属性是 desc="关闭"（不是 text），clickable=true。',
+          matchTime: 15000,
+          actionMaximum: 6,
+          resetMatch: 'activity',
+          quickFind: true,
+          rules: [
+            { key: 0, name: 'ad_close 关闭按钮', matches: '[vid="ad_close"][clickable=true]' },
+            { key: 1, name: 'desc=关闭 可点', matches: '[desc="关闭"][clickable=true]' },
+            { key: 2, name: 'desc包含关闭 可点', matches: '[desc*="关闭"][clickable=true]' },
+            { key: 3, name: 'over_ad_close 备用关闭', matches: '[vid="over_ad_close"]' },
+            { key: 4, name: 'ad_close_area 容器内可点', matches: '[vid="ad_close_area"] >n [clickable=true]' },
+            { key: 5, name: 'ad_container 内关闭按钮', matches: '[vid="ad_container"] >n [vid="ad_close"]' },
+            { key: 6, name: 'banner desc关闭', matches: '[desc="关闭"][clickable=true]' },
+            { key: 7, name: 'ad_close_over_area 内可点', matches: '[vid="ad_close_over_area"] >n [clickable=true]' },
+          ],
+          enable: true,
+        },
+        {
+          key: 14,
+          name: '分身·④开屏跳过(文案+通用vid)',
+          desc: '分身里如果是原生渲染的开屏（不是 Flutter），文字跳过照常能拦。与②互补。',
+          matchTime: 20000,
+          actionMaximum: 6,
+          resetMatch: 'app',
+          rules: [
+            { key: 0, name: '跳过·可点', matches: '[text*="跳过"][clickable=true]' },
+            { key: 1, name: '跳过·描述可点', matches: '[desc*="跳过"][clickable=true]' },
+            { key: 2, name: 'splash_skip_area', matches: '[vid="splash_skip_area"]' },
+            { key: 3, name: 'adgain开屏跳过', matches: '[vid="adgain_splash_skip_ll"]' },
+            { key: 4, name: '通用skip', matches: '[vid="skip"][clickable=true]' },
+            { key: 5, name: '通用btn_skip', matches: '[vid="btn_skip"][clickable=true]' },
+          ],
+          enable: true,
+        },
+      ],
+    },
+  ],
+
+  // ==================== 全局兜底 ====================
+  // 只在"分身里没有原生控件 id、也没有锚点文案"的其它广告上兜底。
+  // 不含坐标点击规则——坐标只在应用级生效，避免全局误触。
+  globalGroups: [
+    {
+      key: 90,
+      name: '全局·desc关闭兜底(适配其它分身)',
+      desc: '若还有别的 360 分身（包名不同），应用级规则匹配不到，靠这条全局 desc 关闭兜底。',
+      matchTime: 15000,
+      actionMaximum: 6,
+      resetMatch: 'app',
+      rules: [
+        { key: 0, name: 'desc=关闭 可点', matches: '[desc="关闭"][clickable=true]' },
+        { key: 1, name: 'desc包含关闭 可点', matches: '[desc*="关闭"][clickable=true]' },
+        { key: 2, name: 'ad_close 可点', matches: '[vid="ad_close"][clickable=true]' },
+      ],
+      enable: true,
+    },
+  ],
+}
